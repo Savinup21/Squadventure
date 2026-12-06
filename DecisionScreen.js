@@ -89,6 +89,9 @@ function whyNotAccept(proposal, accepted, members, perPerson) {
 function checkForm(form) {
   if (!form.name.trim()) return 'Enter an activity name';
   if (!parseDate(form.date)) return 'Use a real date: YYYY-MM-DD';
+  if (form.date < tripStart || form.date > tripEnd) {
+    return 'That date is outside the trip';
+  }
   const start = toMinutes(form.start);
   const end = toMinutes(form.end);
   if (start === null || end === null) return 'Use 24-hour times like 09:30';
@@ -180,7 +183,7 @@ export default function DecisionScreen() {
   }
 
   function addProposal() {
-    const problem = checkForm(form);
+    const problem = checkForm(form, trip.start, trip.end);
     if (problem) return setError(problem);
 
     const proposal = {

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { ScrollView, View, Text, TextInput, Button, StyleSheet } from 'react-native';
 import { parseDate } from './validation';
+import {useTrip} from './TripContext';
 
-const TRIP_START = '2027-04-08';
-const TRIP_END = '2027-04-10';
+
 
 // "09:30" becomes 570 minutes after midnight
 function toMinutes(text) {
@@ -27,6 +27,9 @@ function Input(props) {
 }
 
 export default function ItineraryScreen() {
+  const {trip} = useTrip();
+  const TRIP_START = trip.start;
+  const TRIP_END = trip.end;
   const [activities, setActivities] = useState([]);
   const [name, setName] = useState('');
   const [date, setDate] = useState(TRIP_START);
