@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
 import { validateTrip } from './validation';
+import { useTrip } from './TripContext';
+
 
 function Field({ label, value, onChange, error }) {
   return (
@@ -18,6 +20,7 @@ function Field({ label, value, onChange, error }) {
 }
 
 export default function App() {
+  const {updateTrip} = useTrip();
   const [name, setName] = useState('');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
@@ -29,6 +32,9 @@ export default function App() {
     setErrors(found);
     const ok = Object.keys(found).length === 0;
     setMessage(ok ? `${name.trim()} is ready!` : '');
+    if (ok) {
+      updateTrip({name: name.trim(), start, end});
+    }
   }
 
   return (
