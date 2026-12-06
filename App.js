@@ -6,6 +6,7 @@ import IteneraryScreen from './ItineraryScreen';
 import BudgetScreen from './BudgetScreen';
 import DecisionScreen from './DecisionScreen';
 import GroupScreen from './GroupScreen';
+import WrapUpScreen from './WrapUpScreen';
 
 const TABS = {
     Trip: TripScreen,
@@ -13,6 +14,7 @@ const TABS = {
     Budget: BudgetScreen,
     Decide: DecisionScreen,
     Group: GroupScreen,
+    Wrap: WrapUpScreen,
 };
 
 export default function App() {
