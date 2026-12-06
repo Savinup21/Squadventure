@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePersistentState } from './usePersistentState';
 import { ScrollView, View, Text, TextInput, Button, StyleSheet } from 'react-native';
 import { parseDate } from './validation';
 import {useTrip} from './TripContext';
@@ -30,7 +31,7 @@ export default function ItineraryScreen() {
   const {trip} = useTrip();
   const TRIP_START = trip.start;
   const TRIP_END = trip.end;
-  const [activities, setActivities] = useState([]);
+  const [activities, setActivities] = usePersistentState('expenses-v1', []);
   const [name, setName] = useState('');
   const [date, setDate] = useState(TRIP_START);
   const [start, setStart] = useState('');

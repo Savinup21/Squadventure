@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePersistentState } from './usePersistentState';
 import {
   ScrollView, View, Text, TextInput, Button,
   Pressable, Share, StyleSheet,
@@ -55,13 +56,13 @@ export default function GroupScreen() {
   const [person, setPerson] = useState(trip.members[0]);
   const [error, setError] = useState('');
 
-  const [posts, setPosts] = useState([]);
+  const [posts, setPosts] = usePersistentState('posts-v1', []);
   const [message, setMessage] = useState('');
 
-  const [items, setItems] = useState([]);
+  const [items, setItems] = usePersistentState('packing-v1', []);
   const [itemName, setItemName] = useState('');
 
-  const [bookings, setBookings] = useState([]);
+  const [bookings, setBookings] = usePersistentState('bookings-v1', []);
   const [place, setPlace] = useState('');
   const [code, setCode] = useState('');
 
@@ -126,6 +127,7 @@ export default function GroupScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.title}>{trip.name}</Text>
+      {trip.destination ? <Text>{trip.destination}</Text> : null}
       <ChipRow options={SECTIONS} value={section} onChange={changeSection} />
 
       <Text>Who are you?</Text>

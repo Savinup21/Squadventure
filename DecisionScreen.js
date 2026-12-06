@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePersistentState } from './usePersistentState';
 import {
   ScrollView, View, Text, TextInput, Button,
   Pressable, Share, StyleSheet,
@@ -168,8 +169,8 @@ export default function DecisionScreen() {
   const perPerson = Math.floor(trip.budgetCents / members.length);
   
   const [form, setForm] = useState(EMPTY);
-  const [proposals, setProposals] = useState([]);
-  const [acceptedIds, setAcceptedIds] = useState([]);
+  const [proposals, setProposals] = usePersistentState('activities-v1', []);
+  const [acceptedIds, setAcceptedIds] = usePersistentState('activities-v1', []);
   const [error, setError] = useState('');
 
   const accepted = proposals.filter((p) => acceptedIds.includes(p.id));

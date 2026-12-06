@@ -5,6 +5,7 @@ const TripContext = createContext(null);
 export function TripProvider({ children}) {
     const [trip, setTrip] = useState({
         name: "My Trip",
+        destination: '',
         start: '2027-04-08',
         end: '2027-04-10',
         budgetCents: 150000,

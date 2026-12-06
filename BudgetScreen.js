@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePersistentState } from './usePersistentState';
 import {
   ScrollView, View, Text, TextInput, Button,
   Pressable, Share, StyleSheet,
@@ -74,7 +75,7 @@ export default function BudgetScreen() {
   const {trip, updateTrip} = useTrip();
   const {members, budgetCents} = trip;
   const [newMember, setNewMember] = useState('');
-  const [expenses, setExpenses] = useState([]);
+  const [expenses, setExpenses] = usePersistentState('expenses-v1', []);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [payer, setPayer] = useState('Ana');

@@ -19,7 +19,8 @@ function Field({ label, value, onChange, error }) {
   );
 }
 
-export default function App() {
+export default function TripScreen() {
+  const [destination, setDestination] = useState('');
   const {updateTrip} = useTrip();
   const [name, setName] = useState('');
   const [start, setStart] = useState('');
@@ -29,6 +30,9 @@ export default function App() {
 
   function handleCreate() {
     const found = validateTrip(name, start, end);
+    if (!destination.trim()) {{
+      found.destination = "Enter a destination";
+    }}
     setErrors(found);
     const ok = Object.keys(found).length === 0;
     setMessage(ok ? `${name.trim()} is ready!` : '');
@@ -41,6 +45,7 @@ export default function App() {
     <View style={styles.screen}>
       <Text style={styles.title}>New Trip</Text>
       <Field label="Trip name" value={name} onChange={setName} error={errors.name} />
+      <Field label="Destination" value={destination} onChange={setDestination} error={errors.destination} />
       <Field label="Start date (YYYY-MM-DD)" value={start} onChange={setStart} error={errors.start} />
       <Field label="End date (YYYY-MM-DD)" value={end} onChange={setEnd} error={errors.end} />
       <Button title="Create trip" onPress={handleCreate} />
