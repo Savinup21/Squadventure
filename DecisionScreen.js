@@ -3,11 +3,10 @@ import {
   ScrollView, View, Text, TextInput, Button,
   Pressable, Share, StyleSheet,
 } from 'react-native';
+import {useTrip} from './TripContext';
 import { parseDate } from './validation';
 
-// ---------- Settings ----------
-const MEMBERS = ['Ana', 'Ben', 'Chris'];
-const BUDGET_PER_PERSON = 50000; // cents
+
 const VOTES = ['yes', 'maybe', 'no'];
 const EMPTY = { name: '', date: '', start: '', end: '', cost: '' };
 const FIELDS = [
@@ -18,7 +17,9 @@ const FIELDS = [
   ['cost', 'Cost per person'],
 ];
 
-// ---------- Logic ----------
+
+
+
 function toMinutes(text) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) return null;
   const [hours, minutes] = text.split(':').map(Number);
@@ -52,38 +53,39 @@ function countVotes(votes) {
   return counts;
 }
 
-function budgetLeft(accepted) {
-  return accepted.reduce((left, p) => left - p.cost, BUDGET_PER_PERSON);
+function budgetLeft(accepted, perPerson) {
+  return accepted.reduce((left, p) => left - p.cost, perPerson);
 }
 
-// Score = group support, minus penalties for cost and clashes
-function scoreProposal(proposal, accepted) {
+function scoreProposal(proposal, accepted, members, perPerson) {
   const others = accepted.filter((p) => p.id !== proposal.id);
-  const { yes, maybe } = countVotes(proposal.votes);
-  const support = ((yes + maybe * 0.5) / MEMBERS.length) * 100;
-  const left = budgetLeft(others);
+  const {yes, maybe} = countVotes(proposal.votes);
+  const support = ((yes + maybe * 0.5) / members.length) * 100;
+  const left = budgetLeft(others, perPerson);
 
   let costPenalty = 0;
-  if (proposal.cost > left) costPenalty = 40;
-  else if (left > 0) costPenalty = (proposal.cost / left) * 20;
-
+  if (proposal.cost > left) {
+    costPenalty = 40;
+  } else if (left > 0) {
+    costPenalty = (proposal.cost / left) * 20;
+  }
+  
   const clashPenalty = findClashes(proposal, others).length > 0 ? 30 : 0;
   return Math.max(0, Math.round(support - costPenalty - clashPenalty));
 }
 
-function whyNotAccept(proposal, accepted) {
-  if (countVotes(proposal.votes).yes <= MEMBERS.length / 2) {
+function whyNotAccept(proposal, accepted, members, perPerson) {
+  if (countVotes(proposal.votes).yes <= members.length / 2) {
     return 'Needs a majority of yes votes';
   }
   if (findClashes(proposal, accepted).length > 0) {
     return 'Clashes with an accepted plan';
   }
-  if (proposal.cost > budgetLeft(accepted)) {
+  if (proposal.cost > budgetLeft(accepted, perPerson)) {
     return 'Costs more than the budget left';
   }
   return '';
 }
-
 function checkForm(form) {
   if (!form.name.trim()) return 'Enter an activity name';
   if (!parseDate(form.date)) return 'Use a real date: YYYY-MM-DD';
@@ -97,12 +99,12 @@ function checkForm(form) {
 
 // ---------- One proposal ----------
 function ProposalCard({
-  proposal, accepted, onVote, onToggleAccept, onDelete, onShare,
+  proposal, members, perPerson, accepted, onVote, onToggleAccept, onDelete, onShare,
 }) {
   const isAccepted = accepted.some((p) => p.id === proposal.id);
   const counts = countVotes(proposal.votes);
   const clashes = findClashes(proposal, accepted);
-  const blocker = isAccepted ? '' : whyNotAccept(proposal, accepted);
+  const blocker = isAccepted ? '' : whyNotAccept(proposal, accepted, members, perPerson);
 
   return (
     <View style={[styles.card, isAccepted && styles.accepted]}>
@@ -111,7 +113,7 @@ function ProposalCard({
       </Text>
       <Text>{proposal.date}, {proposal.start} - {proposal.end}</Text>
       <Text>{money(proposal.cost)} per person</Text>
-      <Text>Score: {scoreProposal(proposal, accepted)} / 100</Text>
+      <Text>Score: {scoreProposal(proposal, accepted, members, perPerson)} / 100 </Text>
       <Text>
         Yes {counts.yes} · Maybe {counts.maybe} · No {counts.no}
       </Text>
@@ -122,7 +124,7 @@ function ProposalCard({
         </Text>
       )}
 
-      {!isAccepted && MEMBERS.map((member) => (
+      {!isAccepted && members.map((member) => (
         <View key={member} style={styles.row}>
           <Text style={styles.member}>{member}</Text>
           {VOTES.map((vote) => {
@@ -157,6 +159,11 @@ function ProposalCard({
 
 // ---------- Screen ----------
 export default function DecisionScreen() {
+
+  const {trip} = useTrip();
+  const {members} = trip;
+  const perPerson = Math.floor(trip.budgetCents / members.length);
+  
   const [form, setForm] = useState(EMPTY);
   const [proposals, setProposals] = useState([]);
   const [acceptedIds, setAcceptedIds] = useState([]);
@@ -164,7 +171,8 @@ export default function DecisionScreen() {
 
   const accepted = proposals.filter((p) => acceptedIds.includes(p.id));
   const ranked = [...proposals].sort(
-    (a, b) => scoreProposal(b, accepted) - scoreProposal(a, accepted)
+    (a, b) =>
+      scoreProposal(b, accepted, members, perPerson) - scoreProposal(a, accepted, members, perPerson)
   );
 
   function updateField(key, value) {
@@ -221,10 +229,11 @@ export default function DecisionScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.title}>Decision Board</Text>
-      <Text>Budget left per person: {money(budgetLeft(accepted))}</Text>
+      <Text>Budget left per person: {money(budgetLeft(accepted, perPerson))}</Text>
 
       {FIELDS.map(([key, label]) => (
         <TextInput
+
           key={key}
           style={styles.input}
           value={form[key]}
@@ -243,6 +252,8 @@ export default function DecisionScreen() {
           key={p.id}
           proposal={p}
           accepted={accepted}
+          members={members}
+          perPerson={perPerson}
           onVote={vote}
           onToggleAccept={toggleAccept}
           onDelete={remove}

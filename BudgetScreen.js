@@ -4,7 +4,8 @@ import {
   Pressable, Share, StyleSheet,
 } from 'react-native';
 
-const BUDGET_CENTS = 150000;
+import {useTrip} from './TripContext';
+
 
 // Money is stored in whole cents to avoid rounding errors
 function formatMoney(cents) {
@@ -70,7 +71,8 @@ function Chip({ label, selected, onPress }) {
 }
 
 export default function BudgetScreen() {
-  const [members, setMembers] = useState(['Ana', 'Ben', 'Chris']);
+  const {trip, updateTrip} = useTrip();
+  const {members, budgetCents} = trip;
   const [newMember, setNewMember] = useState('');
   const [expenses, setExpenses] = useState([]);
   const [title, setTitle] = useState('');
@@ -80,7 +82,7 @@ export default function BudgetScreen() {
   const [error, setError] = useState('');
 
   const spent = expenses.reduce((sum, e) => sum + e.cents, 0);
-  const left = BUDGET_CENTS - spent;
+  const left = budgetCents - spent;
   const balances = getBalances(members, expenses);
   const payments = getPayments(balances);
 
@@ -89,7 +91,7 @@ export default function BudgetScreen() {
     if (!name) return setError('Enter a name');
     const taken = members.some((m) => m.toLowerCase() === name.toLowerCase());
     if (taken) return setError('That name is already on the trip');
-    setMembers([...members, name]);
+    updateTrip({members: [...members, name]});
     setSharedBy([...sharedBy, name]);
     setNewMember('');
     setError('');
@@ -144,7 +146,7 @@ export default function BudgetScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.title}>Trip Budget</Text>
-      <Text>Budget: {formatMoney(BUDGET_CENTS)}</Text>
+      <Text>Budget: {formatMoney(budgetCents)}</Text>
       <Text>Spent: {formatMoney(spent)}</Text>
       <Text style={left < 0 && styles.error}>
         {left < 0 ? 'Over budget by ' : 'Left: '}
