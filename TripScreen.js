@@ -37,7 +37,7 @@ export default function TripScreen() {
     const ok = Object.keys(found).length === 0;
     setMessage(ok ? `${name.trim()} is ready!` : '');
     if (ok) {
-      updateTrip({name: name.trim(), start, end});
+      updateTrip({name: name.trim(), destination: destinstion.trim(), start, end});
     }
   }
 

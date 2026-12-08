@@ -19,7 +19,7 @@ export function ChipRow({options, value, onChange}) {
     for (let option of options) {
         chips.push(
             <Chip
-                kep={option}
+                key={option}
                 label={option}
                 selected={value===option}
                 onPress={() => onChange(option)}
@@ -32,7 +32,7 @@ export function ChipRow({options, value, onChange}) {
 const styles = StyleSheet.create({
     row: {flexDirection: 'row', flexWrap: 'wrap', marginVertical: 8},
     chip: {borderWidth: 1, borderColor: "#555", borderRadius: 16, padding: 8, marginRight: 8, marginBottom: 8},
-    chipOn: {borderWidth: 1, borderColor: '#1d4ed8', backgroundColor: "#1d4e8", borderRadius: 16, padding: 8, marginRight: 8, marginBottom: 8},
+    chipOn: {borderWidth: 1, borderColor: '#1d4ed8', backgroundColor: "#1d4ed8", borderRadius: 16, padding: 8, marginRight: 8, marginBottom: 8},
     text: {color: '#000'},
     textOn: {color: '#fff'},
 });

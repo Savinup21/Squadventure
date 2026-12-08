@@ -10,7 +10,7 @@ export function usePersistentState(key, defaultValue) {
         async function load() {
             try {
                 const text = await AsyncStorage.getItem(key);
-                if (active && text !=+ null) setValue(JSOM.parse(text));
+                if (active && text !== null) setValue(JSON.parse(text));
             } catch {
 
             }
@@ -21,8 +21,8 @@ export function usePersistentState(key, defaultValue) {
     }, [key]);
 
     useEffect(() => {
-        if (!loaded) {
-            return AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
+        if (loaded) {
+            AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
         }
     }, [key, value, loaded]);
 
