@@ -6,57 +6,9 @@ import {
 } from 'react-native';
 
 import {useTrip} from './TripContext';
+import { formatMoney, parseAmount, getBalances, getPayments, totalSpent } from './budgetMath';
 
 
-// Money is stored in whole cents to avoid rounding errors
-function formatMoney(cents) {
-  const sign = cents < 0 ? '-' : '';
-  return sign + '$' + (Math.abs(cents) / 100).toFixed(2);
-}
-
-function parseAmount(text) {
-  const clean = text.trim();
-  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
-  const cents = Math.round(Number(clean) * 100);
-  return cents > 0 && cents <= 10000000 ? cents : null;
-}
-
-function getBalances(members, expenses) {
-  const balances = {};
-  members.forEach((m) => { balances[m] = 0; });
-
-  expenses.forEach((e) => {
-    balances[e.payer] += e.cents;
-    const share = Math.floor(e.cents / e.sharedBy.length);
-    const extra = e.cents % e.sharedBy.length;
-    e.sharedBy.forEach((m, i) => {
-      balances[m] -= share + (i < extra ? 1 : 0);
-    });
-  });
-  return balances;
-}
-
-function getPayments(balances) {
-  const owes = [];
-  const owed = [];
-  Object.entries(balances).forEach(([name, cents]) => {
-    if (cents < 0) owes.push({ name, cents: -cents });
-    if (cents > 0) owed.push({ name, cents });
-  });
-
-  const payments = [];
-  let i = 0;
-  let j = 0;
-  while (i < owes.length && j < owed.length) {
-    const amount = Math.min(owes[i].cents, owed[j].cents);
-    payments.push({ from: owes[i].name, to: owed[j].name, cents: amount });
-    owes[i].cents -= amount;
-    owed[j].cents -= amount;
-    if (owes[i].cents === 0) i++;
-    if (owed[j].cents === 0) j++;
-  }
-  return payments;
-}
 
 function Chip({ label, selected, onPress }) {
   return (
@@ -82,7 +34,7 @@ export default function BudgetScreen() {
   const [sharedBy, setSharedBy] = useState(['Ana', 'Ben', 'Chris']);
   const [error, setError] = useState('');
 
-  const spent = expenses.reduce((sum, e) => sum + e.cents, 0);
+  const spent = totalSpent(expenses);
   const left = budgetCents - spent;
   const balances = getBalances(members, expenses);
   const payments = getPayments(balances);
