@@ -2,8 +2,8 @@ import {useState} from 'react';
 import {ScrollView, View, Text, TextInput, Button, Share, StyleSheet } from 'react-native';
 import { usePersistentState } from './usePersistentState';
 import {useTrip} from './TripContext';
-import {parseDate} from './validation';
-import {toMinutes, parseCost, money} from './utils';
+import { parseCost, money } from './utils';
+import { findClashes, countVotes, budgetLeft, scoreProposal, whyNotAccept, checkForm } from './decisionLogic';
 import { Chip } from './Chip';
 
 
@@ -17,82 +17,6 @@ const FIELDS = [
   ['cost', 'Cost per person'],
 ];
 
-function findClashes(proposal, accepted) {
-  return accepted.filter(
-    (other) =>
-      other.id !== proposal.id &&
-      other.date === proposal.date &&
-      toMinutes(proposal.start) < toMinutes(other.end) &&
-      toMinutes(other.start) < toMinutes(proposal.end)
-  );
-}
-
-
-function countVotes(votes) {
-  const counts = {yes: 0, maybe: 0, no: 0};
-  Object.values(votes).forEach((v) => {
-    counts[v] += 1;
-  });
-  return counts;
-}
-
-function budgetLeft(accepted, perPerson) {
-  return accepted.reduce((left, p) => left - p.cost, perPerson);
-}
-
-function scoreProposal(proposal, accepted, members, perPerson) {
-  const others = accepted.filter((p) => p.id !== proposal.id);
-  const {yes, maybe} = countVotes(proposal.votes);
-  const support = ((yes + maybe * 0.5) / members.length) * 100;
-  const left = budgetLeft(others, perPerson);
-
-  let costPenalty = 0;
-  if (proposal.cost > left) {
-    costPenalty = 40;
-  } else if (left > 0) {
-    costPenalty = (proposal.cost / left) * 20;
-  }
-
-  const clashPenalty = findClashes(proposal, others).length > 0 ? 30 : 0;
-  return Math.max(0, Math.round(support - costPenalty - clashPenalty)); 
-}
-
-function whyNotAccept(proposal, accepted, members, perPerson) {
-  if (countVotes(proposal.votes).yes <= members.length / 2) {
-    return 'Needs a majority of yes votes';
-  }
-  if (findClashes(proposal, accepted).length > 0) {
-    return 'Clashes with an accepted plan';
-  }
-  if (proposal.cost > budgetLeft(accepted, perPerson)) {
-    return 'Costs more than the budget left';
-  } 
-  return '';
-}
-
-function checkForm(form, tripStart, tripEnd) {
-  if (!form.name.trim()) {
-    return 'Enter an activity name';
-  }
-  if (!parseDate(form.date)) {
-    return 'Use a real date: YYYY-MM-DD';
-  }
-  if (form.date < tripStart || form.date > tripEnd) {
-    return 'That date is outside the trip';
-  }
-  const start = toMinutes(form.start);
-  const end = toMinutes(form.end);
-  if (start === null || end === null) {
-    return 'Use 24-hour times like 09:30';
-  }
-  if (end <= start) {
-    return 'End time must be after start time';
-  }
-  if (parseCost(form.cost) === null) {
-    return 'Enter a cost like 25 or 0';
-  }
-  return '';
-}
 
 function ProposalCard({
   proposal, members, perPerson, accepted, onVote, onToggleAccept, onDelete, onShare,
