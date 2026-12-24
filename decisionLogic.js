@@ -1,4 +1,4 @@
-import {parseDate} from '/validation.js';
+import {parseDate} from './validation.js';
 import {toMinutes, parseCost} from './utils.js';
 
 
@@ -36,7 +36,7 @@ export function scoreProposal(proposal, accepted, members, perPerson) {
     const others = accepted.filter((p) => p.id !== proposal.id);
     const {yes, maybe} = countVotes(proposal.votes);
     const support = ((yes + maybe * 0.5) / members.length) * 100;
-    const left = nudgetLeft(others, perPerson);
+    const left = budgetLeft(others, perPerson);
 
 
 
@@ -54,7 +54,7 @@ export function scoreProposal(proposal, accepted, members, perPerson) {
 }
 
 export function whyNotAccept(proposal, accepted, members, perPerson) {
-    if (countVotes(proposal.votes).yes <= members,length / 2) {
+    if (countVotes(proposal.votes).yes <= members.length / 2) {
         return 'Needs a majority of yes votes';
     }
     if (findClashes(proposal, accepted).length > 0) {

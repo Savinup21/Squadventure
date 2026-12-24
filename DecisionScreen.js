@@ -5,16 +5,18 @@ import {useTrip} from './TripContext';
 import { parseCost, money } from './utils';
 import { findClashes, countVotes, budgetLeft, scoreProposal, whyNotAccept, checkForm } from './decisionLogic';
 import { Chip } from './Chip';
+import PickerField from './PickerField';
+import { textToDate } from './pickerFormat';
 
 
 const VOTES = ['yes', 'maybe', 'no'];
 const EMPTY = {name: '', date: '', start: '', end: '', cost: ''};
 const FIELDS = [
   ['name', 'Activity'],
-  ['date', 'Date (YYYY-MM-DD)'],
-  ['start', 'Start (HH:MM)'],
-  ['end', 'End (HH:MM)'],
-  ['cost', 'Cost per person'],
+  ['date', 'Date', 'date'],
+  ['start', 'Start time', 'time'],
+  ['end', 'End time', 'time'],
+  ['cost', 'Cost per person', 'text'],
 ];
 
 
@@ -147,16 +149,28 @@ return (
     <Text style={styles.title}>Decision Board</Text>
     <Text>Budget left per person: {money(budgetLeft(accepted, perPerson))}</Text>
 
-    {FIELDS.map(([key, label]) => (
-      <TextInput  
-        key={key}
-        style={styles.input}
-        value={form[key]}
-        onChangeText={(value) => updateField(key, value)}
-        placeholder={label}
-        accessibilityLabel={label}
+    {FIELDS.map(([key, label, kind]) => 
+      kind === 'text' ? (
+        <TextInput
+          key={key}
+          style={styles.input}
+          value={form[key]}
+          onChangeText={(value) => updateField(key, value)}
+          placeholder={label}
+          accessibilityLabel={label}
+          />
+    ) : (
+        <PickerField
+          key={key}
+          label={label}
+          mode={kind}
+          value={form[key]}
+          onChange={(value) => updateField(key, value)}
+          minimumDate={textToDate(trip.start)}
+          maximumDate={textToDate(trip.end)}
         />
-    ))}
+    )
+  )}
 
 
     {error ? <Text style={styles.error}>{error}</Text> : null}
