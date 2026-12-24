@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
 import { validateTrip } from './validation';
 import { useTrip } from './TripContext';
+import TripHeader from './TripHeader';
 
 
 function Field({ label, value, onChange, error }) {

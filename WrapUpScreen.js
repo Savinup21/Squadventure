@@ -2,6 +2,7 @@ import { useState } from "react";
 import {ScrollView, View, Text, TextInput, Button, Pressable, Share, StyleSheet} from 'react-native';
 import {useTrip} from "./TripContext";
 import { usePersistentState } from "./usePersistentState";
+import { tripLength } from "./dateTools";
 
 const RATINGS = [1,2,3,4,5];
 
@@ -9,11 +10,7 @@ function makeID() {
     return Date.now().toString() + Math.random().toString(16).slice(2);
 }
 
-function tripDays(start, end) {
-    const ms = new Date(end + 'T00:00:00Z') - new Date(start + 'T00:00:00Z');
-    const days = Math.round(ms / 86400000) + 1;
-    return Number.isNaN(days) ? 0 : days;
-}
+
 
 function averageRating(memories) {
     if (memories.length === 0) {
@@ -34,7 +31,7 @@ function bestMemory(memories) {
 
 function buildRecap(trip, memories) {
     const place = trip.destination ? ` in ${trip.destination}` : '';
-    const days = tripDays(trip.start, trip.end);
+    const days = tripLength(trip.start, trip.end);
     const lines = [
         `${trip.name}${place}`,
         `${trip.start} to ${trip.end} (${days} days)`,

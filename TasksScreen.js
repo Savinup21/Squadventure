@@ -6,6 +6,7 @@ import { usePersistentState } from './usePersistentState';
 import { useTrip } from './TripContext';
 import { parseDate } from './validation';
 import { ChipRow } from './Chip';
+import { todayText } from './dateTools';
 
 
 const FILTERS = ['All', 'Mine', 'Open', 'Done'];
@@ -13,15 +14,6 @@ const FILTERS = ['All', 'Mine', 'Open', 'Done'];
 function makeId() {
     return Date.now().toString() + Math.random().toString(16).slice(2);
 }
-
-
-function todayText() {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${now.getFullYear()}-${month}-${day}`;
-}
-
 
 function isOverdue(task) {
     return !task.done && task.due < todayText();
