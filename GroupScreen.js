@@ -200,7 +200,7 @@ export default function GroupScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 24, paddingTop: 60, paddingBottom: 60 },
+  screen: { padding: 24, paddingTop: 16, paddingBottom: 60 },
   title: { fontSize: 28, fontWeight: 'bold' },
   bold: { fontWeight: 'bold' },
   hint: { color: '#555', fontSize: 12 },

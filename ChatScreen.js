@@ -108,7 +108,7 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 24, paddingTop: 60, paddingBottom: 60 },
+  screen: { padding: 24, paddingTop: 16, paddingBottom: 60 },
   title: { fontSize: 28, fontWeight: 'bold' },
   heading: { fontSize: 20, fontWeight: 'bold', marginTop: 24, marginBottom: 8 },
   label: { marginTop: 12 },
